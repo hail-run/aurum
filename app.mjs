@@ -228,7 +228,23 @@ $('#main').addEventListener('click',e=>{
   if(action==='refresh')refresh();
   if(['save','purchase'].includes(action))calculate(action);
   if(action==='open')navigate('Valuation',state.items.find(i=>i.id===id));
-  if(action==='remove'&&confirm('Remove this record?')&&update({...state,items:state.items.filter(i=>i.id!==id)})){selected.delete(id);render();status('Record removed.');}
+  if(action==='remove'){
+    const cell=b.closest('td');
+    const original=Array.from(cell.childNodes);
+    cell.innerHTML='<p>Delete this record?</p>'+btn('Delete record','confirm-remove',id)+' '+btn('Cancel','cancel-remove');
+    cell.querySelector('[data-action="cancel-remove"]').onclick=()=>{
+      cell.replaceChildren(...original);
+      b.focus();
+    };
+    cell.querySelector('[data-action="cancel-remove"]').focus();
+  }
+  if(action==='confirm-remove'&&update({...state,items:state.items.filter(i=>i.id!==id)})){
+    selected.delete(id);
+    if(saleId===id) saleId=undefined;
+    render();
+    $('#main h1').focus();
+    status('Record removed.');
+  }
   if(action==='backup')download('aurum-backup.json','application/json',JSON.stringify(state,null,2));
   if(action==='csv')download('aurum.csv','text/csv;charset=utf-8',csv(exportRows()));
   if(action==='excel')download('aurum-excel.xml','application/xml',excel(exportRows()));
