@@ -84,17 +84,23 @@ function valuation() {
     if(reset)fields.purity.value=gold?18:metal==='Silver'?925:950;
   }
   fields.metal.onchange=()=>purity(true);purity();
+  form.addEventListener('invalid',event=>{
+    const field=event.target;
+    const label=field.labels?.[0]?.textContent.trim();
+    $('#result').textContent=label ? label+': '+field.validationMessage : field.validationMessage;
+  },true);
   form.addEventListener('input',()=>{$('#result').replaceChildren();});
   form.onsubmit=e=>{e.preventDefault();calculate();};
 }
 function calculate(action) {
   const form=$('#quote');if(!form.reportValidity())return;
   const d=Object.fromEntries(new FormData(form));
-  const item={...d,id:editing?.id??crypto.randomUUID(),
+  const item={...d,id:editing?.id??'',
     title:d.title.trim()||d.metal+' '+d.mode.toLowerCase(),weight:+d.weight,price:+d.price,purity:+d.purity,paid:editing?.paid};
   if(!validItem(item)){status('Check the quote inputs.');return;}
   const v=value(item,state.market);
   if(action) {
+    item.id ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), byte=>byte.toString(16).padStart(2,'0')).join('');
     if(action==='purchase')item.paid??=v.cost;
     if(!update({...state,items:[...state.items.filter(i=>i.id!==item.id),item]}))return;
     editing=item;status(action==='purchase'?'Purchase recorded.':'Quote saved.');
