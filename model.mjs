@@ -9,11 +9,17 @@ export function value(item, market, target = 15, payout = 85) {
   const cost = item.paid ?? item.price * market.fx[item.currency];
   return {fine,melt,cost,premium:100*(cost/melt-1), offer:melt*(1+target/100), resale:melt*payout/100, breakEven:cost/(fine*payout/100)};
 }
+export function validSale(sale) {
+  if (!sale || !positive(sale.price) || typeof sale.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(sale.date)) return false;
+  const timestamp = Date.parse(sale.date);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0,10) === sale.date;
+}
 export function validItem(i) {
   return i && Object.hasOwn(metals,i.metal) && currencies.includes(i.currency) && ['g','oz'].includes(i.unit) &&
     positive(i.weight) && positive(i.price) && Number.isInteger(i.purity) &&
     i.purity >= ({Gold:9,Silver:800,Platinum:850})[i.metal] && i.purity <= (i.metal==='Gold'?24:1000) &&
-    (i.paid===undefined || positive(i.paid)) && typeof i.id==='string' && typeof i.title==='string';
+    (i.paid===undefined || positive(i.paid)) &&
+    (i.sale===undefined || (positive(i.paid) && validSale(i.sale))) && typeof i.id==='string' && typeof i.title==='string';
 }
 export function validState(s) {
   return s?.version === 1 && Array.isArray(s.items) && s.items.every(validItem) &&
