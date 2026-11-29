@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171819"><meta name="description" content="Precious metal markets, valuation and portfolio tracking">
+<title>Aurum</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css"></head>
+<body><header><div class="brand"><img src="./icon.svg" alt="" width="42" height="42"><span>Aurum</span></div><button id="quick">Quick valuation</button></header>
+<nav aria-label="Main navigation" id="nav"></nav><main id="main"></main><aside id="status" role="status"></aside>
+<template id="valuation"><form id="quote"><div class="fields">
+<label>Metal<select name="metal"><option>Gold</option><option>Silver</option><option>Platinum</option></select></label>
+<label>Mode<select name="mode"><option>Jewellery</option><option>Bullion</option></select></label>
+<label><span id="purity-label">Karat</span><input name="purity" type="number" value="18" required></label>
+<label>Net metal weight<input name="weight" type="number" min="0.000001" step="any" required></label>
+<label>Weight unit<select name="unit"><option value="g">Grams</option><option value="oz">Troy ounces</option></select></label>
+<label>Asking price<input name="price" type="number" min="0.01" step="any" required></label>
+<label>Currency<select name="currency"></select></label>
+</div><p class="muted">Exclude stones and other non-metal parts from the weight.</p>
+<details><summary>Item details</summary><div class="fields">
+<label>Title<input name="title" maxlength="120"></label><label>Retailer or dealer<input name="dealer"></label><label>Retailer category<input name="category"></label>
+<label>Brand or mint<input name="brand"></label><label>Item type<input name="type"></label><label>Colour<input name="colour"></label>
+<label>Construction<input name="construction"></label><label>Quote date<input name="date" type="date"></label>
+</div></details><div class="actions"><button>Calculate</button><button type="button" data-action="save">Save quote</button><button type="button" data-action="purchase">Record purchase</button></div></form>
+<section id="result" aria-live="polite"></section></template>
+<script type="module" src="./app.mjs"></script></body></html>
