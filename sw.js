@@ -1,4 +1,4 @@
-const cacheName = 'aurum-shell-1.0.2';
+const cacheName = 'aurum-shell-1.0.3';
 const assets = ['./','./index.html','./app.mjs','./model.mjs','./style.css','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('aurum-shell-')&&k!==cacheName).map(k=>caches.delete(k))))));
