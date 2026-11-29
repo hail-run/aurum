@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {OZ,example,value,validItem,validState,fetchMarket,csv,excel,currencies} from './model.mjs';
+import {OZ,example,value,validItem,validSale,validState,fetchMarket,csv,excel,currencies} from './model.mjs';
 const chain = {id:'1',title:'Cuban chain',metal:'Gold',purity:18,weight:36.41,unit:'g',price:16130,currency:'QAR'};
 test('values the Doha chain and derives negotiation and resale figures',()=>{
   const v=value(chain,example,20,80);
@@ -38,4 +38,15 @@ test('converts provider quote and FX data and rejects bad feeds',async()=>{
 test('exports literal Excel strings and prevents common CSV formula injection',()=>{
   assert.match(csv([['=2+2','a"b']]),/"'=2\+2","a""b"/);
   assert.match(excel([['<Gold>',15]]),/&lt;Gold&gt;.*ss:Type="Number">15/);
+});
+
+test('validates sales while accepting existing purchases and backups',()=>{
+  const purchase={...chain,paid:7700};
+  const sale={price:8200,date:'2026-11-29'};
+  assert.ok(validItem(purchase));
+  assert.ok(validItem({...purchase,sale}));
+  assert.ok(validState({version:1,items:[{...purchase,sale}],history:[],market:example}));
+  assert.equal(validItem({...chain,sale}),false);
+  assert.equal(validSale({...sale,price:0}),false);
+  assert.equal(validSale({...sale,date:'2026-02-30'}),false);
 });
