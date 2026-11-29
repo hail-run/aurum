@@ -36,8 +36,11 @@ function marketStatus() {
   if(!m.fetched) return m.source;
   return (!navigator.onLine||failed||Date.now()-Date.parse(m.fetched)>900000?'Cached · ':'')+m.source;
 }
+function quoteFields(form) {
+  return Object.fromEntries(Array.from(form.elements).filter(field=>field.name).map(field=>[field.name,field.value]));
+}
 function navigate(to,item,reset=false) {
-  if(page==='Valuation' && $('#quote')) draft=Object.fromEntries(new FormData($('#quote')));
+  if(page==='Valuation' && $('#quote')) draft=quoteFields($('#quote'));
   if(item || reset) {editing=item;draft=item;}
   page=to;
   render();
@@ -90,11 +93,12 @@ function valuation() {
     $('#result').textContent=label ? label+': '+field.validationMessage : field.validationMessage;
   },true);
   form.addEventListener('input',()=>{$('#result').replaceChildren();});
+  form.querySelector('[data-calculate]').onclick=()=>calculate();
   form.onsubmit=e=>{e.preventDefault();calculate();};
 }
 function calculate(action) {
   const form=$('#quote');if(!form.reportValidity())return;
-  const d=Object.fromEntries(new FormData(form));
+  const d=quoteFields(form);
   const item={...d,id:editing?.id??'',
     title:d.title.trim()||d.metal+' '+d.mode.toLowerCase(),weight:+d.weight,price:+d.price,purity:+d.purity,paid:editing?.paid};
   if(!validItem(item)){status('Check the quote inputs.');return;}
@@ -115,7 +119,10 @@ function calculate(action) {
     $('#scenario').innerHTML=t.value&&p.value&&t.validity.valid&&p.validity.valid?
       pairs([['Offer in quote currency',escape(item.currency)+' '+num(n.offer/state.market.fx[item.currency])],['Offer in NZD',money(n.offer)],['Estimated resale',money(n.resale)],['Break-even spot per gram',money(n.breakEven)]]):'Enter valid scenario percentages.';
   }
-  $('#target').oninput=$('#payout').oninput=scenarios;scenarios();
+  $('#target').oninput=$('#payout').oninput=scenarios;
+  scenarios();
+  $('#result').focus();
+  $('#result').scrollIntoView({block:'nearest'});
 }
 function records(items) {
   return table(['Item','Metal','Cost','Melt value','Premium','Actions'],items.map(i=>{
